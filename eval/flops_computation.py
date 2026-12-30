@@ -54,6 +54,15 @@ def get_dataset_name(filename):
     return None
 
 
+def exit_if_no_examples(all_example_level_stats, base_path):
+    """Stop before writing the stats CSV, so an existing one is not replaced by an empty file."""
+    if not all_example_level_stats:
+        raise SystemExit(
+            f"No examples selected from {base_path}/samples_*.jsonl (aime24_nofigures files are "
+            "skipped); check the path and --first-n. No stats CSV was written."
+        )
+
+
 def get_gist_tokens(num_tokens: int, gist_token_base: str) -> list[str]:
     """Generate numbered gist tokens starting from 1."""
     return [gist_token_base.format(i=i + 1) for i in range(num_tokens)]
@@ -406,6 +415,7 @@ def compute_gist_flops(
             all_example_level_stats.append(example_level_stats)
     
     # Save results
+    exit_if_no_examples(all_example_level_stats, base_path)
     df = pd.DataFrame(all_example_level_stats)
     
     if first_n is not None:
@@ -684,6 +694,7 @@ def compute_gist_sft_flops(
             all_example_level_stats.append(example_level_stats)
     
     # Save results
+    exit_if_no_examples(all_example_level_stats, base_path)
     df = pd.DataFrame(all_example_level_stats)
     
     if first_n is not None:
@@ -875,6 +886,7 @@ def compute_baseline_flops(
             all_example_level_stats.append(example_level_stats)
     
     # Save results
+    exit_if_no_examples(all_example_level_stats, base_path)
     df = pd.DataFrame(all_example_level_stats)
     
     if first_n is not None:
@@ -1106,6 +1118,7 @@ def compute_streamllm_flops(
             all_example_level_stats.append(example_level_stats)
     
     # Save results
+    exit_if_no_examples(all_example_level_stats, base_path)
     df = pd.DataFrame(all_example_level_stats)
     
     if first_n is not None:

@@ -36,6 +36,15 @@ def get_dataset_name(filename):
         return parts[1]
     return None
 
+
+def exit_if_no_examples(all_example_level_stats, base_path):
+    """Stop before writing the stats CSV, so an existing one is not replaced by an empty file."""
+    if not all_example_level_stats:
+        raise SystemExit(
+            f"No examples selected from {base_path}/samples_*.jsonl; check the path and "
+            "--first-n. No stats CSV was written."
+        )
+
 app = typer.Typer()
 
 
@@ -161,6 +170,7 @@ def compute_gist_stats(
 
             all_example_level_stats.append(example_level_stats)
 
+    exit_if_no_examples(all_example_level_stats, base_path)
     df = pd.DataFrame(all_example_level_stats)
     if first_n is not None:
         df.to_csv(f"{base_path}/flops_stats-{first_n}.csv", index=False)
@@ -221,6 +231,7 @@ def compute_sft_stats(
 
             all_example_level_stats.append(example_level_stats)
 
+    exit_if_no_examples(all_example_level_stats, base_path)
     df = pd.DataFrame(all_example_level_stats)
     if first_n is not None:
         df.to_csv(f"{base_path}/flops_stats-{first_n}.csv", index=False)
